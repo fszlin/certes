@@ -47,7 +47,7 @@ namespace Certes.Acme
         public async Task<Order> Finalize(byte[] csr, CancellationToken cancellationToken = default)
         {
             var order = await Resource(cancellationToken);
-            var payload = new Order.Payload { Csr = JwsConvert.ToBase64String(csr) };
+            var payload = new Order.OrderPayload { Csr = JwsConvert.ToBase64String(csr) };
             var resp = await Context.HttpClient.Post<Order>(Context, order.Finalize, payload, true, cancellationToken);
             RetryAfter = resp.RetryAfter;
             return resp.Resource;

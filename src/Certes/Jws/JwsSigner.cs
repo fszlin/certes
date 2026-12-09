@@ -50,22 +50,22 @@ namespace Certes.Jws
                 JsonSerializer.Serialize(
                     keyPair.JsonWebKey,
                     keyPair.JsonWebKey.GetType(),
-                    jsonSettings));
+                    jsonSettings), jsonSettings);
 
             var protectedHeader = (keyId) == null ?
-                (object)new
+                new JwsProtectedHeader
                 {
-                    alg = keyPair.Algorithm.ToJwsAlgorithm(),
-                    jwk = jwkElement,
-                    nonce,
-                    url,
+                    Alg = keyPair.Algorithm.ToJwsAlgorithm(),
+                    Jwk = jwkElement,
+                    Nonce = nonce,
+                    Url = url,
                 } :
-                new
+                new JwsProtectedHeader
                 {
-                    alg = keyPair.Algorithm.ToJwsAlgorithm(),
-                    kid = keyId,
-                    nonce,
-                    url,
+                    Alg = keyPair.Algorithm.ToJwsAlgorithm(),
+                    Kid = keyId,
+                    Nonce = nonce,
+                    Url = url,
                 };
 
             var entityJson = payload == null ?

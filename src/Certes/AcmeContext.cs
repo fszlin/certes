@@ -99,18 +99,18 @@ namespace Certes
         {
             var endpoint = await this.GetResourceUri(d => d.KeyChange, false, cancellationToken);
             var location = (await Account(cancellationToken)).Location;
-            
+
             var newKey = key ?? KeyFactory.NewKey(defaultKeyType);
             var oldKeyElement = JsonSerializer.Deserialize<JsonElement>(
                 JsonSerializer.Serialize(
                     AccountKey.JsonWebKey,
                     AccountKey.JsonWebKey.GetType(),
-                    JsonUtil.CreateSettings()));
+                    JsonUtil.CreateSettings()), JsonUtil.CreateSettings());
 
-            var keyChange = new
+            var keyChange = new JwsKeyChange
             {
-                account = location,
-                oldKey = oldKeyElement,
+                Account = location,
+                OldKey = oldKeyElement,
             };
 
             var jws = new JwsSigner(newKey);
