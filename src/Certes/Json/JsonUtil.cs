@@ -1,10 +1,15 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using Certes.Acme;
+using Certes.Acme.Resource;
+using Certes.Jws;
 
 namespace Certes.Json
 {
@@ -30,8 +35,11 @@ namespace Certes.Json
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                TypeInfoResolver = JsonSerializer.IsReflectionEnabledByDefault
+                                   ? JsonTypeInfoResolver.Combine(InternalJsonSerializerContext.Default, new DefaultJsonTypeInfoResolver())
+                                   : InternalJsonSerializerContext.Default,
                 WriteIndented = false,
-                Converters = { 
+                Converters = {
                     new EnumMemberStringEnumConverter(JsonNamingPolicy.CamelCase)
                 }
             };
@@ -47,10 +55,26 @@ namespace Certes.Json
         {
             private readonly JsonNamingPolicy namingPolicy;
             private readonly ConcurrentDictionary<Type, JsonConverter> converters = new();
+            private readonly Dictionary<Type, JsonConverter> staticConverters;
 
             public EnumMemberStringEnumConverter(JsonNamingPolicy namingPolicy = null)
             {
                 this.namingPolicy = namingPolicy;
+                staticConverters = new();
+
+                AddEnumValueConverter<AccountStatus>(namingPolicy);
+                AddEnumValueConverter<AuthorizationStatus>(namingPolicy);
+                AddEnumValueConverter<ChallengeStatus>(namingPolicy);
+                AddEnumValueConverter<IdentifierType>(namingPolicy);
+                AddEnumValueConverter<OrderStatus>(namingPolicy);
+                AddEnumValueConverter<RevocationReason>(namingPolicy);
+                AddEnumValueConverter<KeyAlgorithm>(namingPolicy);
+                AddEnumValueConverter<System.Net.HttpStatusCode>(namingPolicy);
+
+                void AddEnumValueConverter<T>(JsonNamingPolicy namingPolicy) where T : struct, Enum
+                {
+                    staticConverters.Add(typeof(T), new EnumMemberStringEnumValueConverter<T>(namingPolicy));
+                }
             }
 
             public override bool CanConvert(Type typeToConvert)
@@ -60,7 +84,9 @@ namespace Certes.Json
 
             public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
             {
-                return converters.GetOrAdd(typeToConvert, type =>
+                return staticConverters.TryGetValue(typeToConvert, out var converter)
+                       ? converter
+                       : converters.GetOrAdd(typeToConvert, type =>
                     (JsonConverter)Activator.CreateInstance(
                         typeof(EnumMemberStringEnumValueConverter<>).MakeGenericType(type),
                         namingPolicy));
@@ -70,7 +96,11 @@ namespace Certes.Json
         /// <summary>
         /// Generic enum converter that respects [EnumMember] values.
         /// </summary>
-        private class EnumMemberStringEnumValueConverter<T> : JsonConverter<T>
+        private class EnumMemberStringEnumValueConverter<
+#if NET8_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
+#endif
+        T> : JsonConverter<T>
             where T : struct, Enum
         {
             private readonly Dictionary<T, string> enumToString = new();
@@ -149,4 +179,30 @@ namespace Certes.Json
             }
         }
     }
+
+    [JsonSerializable(typeof(object))]
+    [JsonSerializable(typeof(AcmeError))]
+    [JsonSerializable(typeof(JsonWebKey))]
+    [JsonSerializable(typeof(JwsPayload))]
+    [JsonSerializable(typeof(EcJsonWebKey))]
+    [JsonSerializable(typeof(RsaJsonWebKey))]
+    [JsonSerializable(typeof(JwsKeyChange))]
+    [JsonSerializable(typeof(JwsProtectedHeader))]
+    [JsonSerializable(typeof(Account))]
+    [JsonSerializable(typeof(Account.Payload))]
+    [JsonSerializable(typeof(Account.AccountHeader))]
+    [JsonSerializable(typeof(Authorization))]
+    [JsonSerializable(typeof(CertificateRevocation))]
+    [JsonSerializable(typeof(Challenge))]
+    [JsonSerializable(typeof(Directory))]
+    [JsonSerializable(typeof(DirectoryMeta))]
+    [JsonSerializable(typeof(Identifier))]
+    [JsonSerializable(typeof(Order))]
+    [JsonSerializable(typeof(Order.OrderPayload))]
+    [JsonSerializable(typeof(OrderList))]
+    [JsonSerializable(typeof(RenewalInfo))]
+    [JsonSerializable(typeof(SuggestedWindow))]
+    [JsonSerializable(typeof(JsonElement))]
+    internal partial class InternalJsonSerializerContext : JsonSerializerContext
+    { }
 }

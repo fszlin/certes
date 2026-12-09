@@ -61,7 +61,7 @@ namespace Certes.Acme
         /// </returns>
         public async Task<Challenge> Validate(CancellationToken cancellationToken = default)
         {
-            var resp = await Context.HttpClient.Post<Challenge>(Context, Location, new {}, true, cancellationToken);
+            var resp = await Context.HttpClient.Post<Challenge>(Context, Location, new object(), true, cancellationToken);
             return resp.Resource;
         }
     }

@@ -19,7 +19,7 @@ namespace Certes.Acme.Resource
             entity.VerifyGetterSetter(a => a.Status, OrderStatus.Processing);
             entity.VerifyGetterSetter(a => a.Identifiers, new List<Identifier>());
 
-            var r = new Order.Payload();
+            var r = new Order.OrderPayload();
             r.VerifyGetterSetter(a => a.Csr, "certes is working");
         }
     }

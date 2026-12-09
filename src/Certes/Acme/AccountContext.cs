@@ -95,14 +95,14 @@ namespace Certes.Acme
         {
             var endpoint = await context.GetResourceUri(d => d.NewAccount, false, cancellationToken);
             var jws = new JwsSigner(context.AccountKey);
-            
+
             if (eabKeyId != null && eabKey != null)
             {
-                var header = new
+                var header = new Account.AccountHeader()
                 {
-                    alg = eabKeyAlg?.ToUpper() ?? "HS256",
-                    kid = eabKeyId,
-                    url = endpoint
+                    Alg = eabKeyAlg?.ToUpper() ?? "HS256",
+                    Kid = eabKeyId,
+                    Url = endpoint
                 };
 
                 var headerJson = JsonSerializer.Serialize(header, JsonUtil.CreateSettings());
@@ -121,22 +121,22 @@ namespace Certes.Acme
                 // eab signature is the hash of the header and account key, using the eab key
                 byte[] signatureHash;
 
-                switch (header.alg)
+                switch (header.Alg)
                 {
                     case "HS512":
-                        using(var hs512 = new HMACSHA512(JwsConvert.FromBase64String(eabKey))) signatureHash = hs512.ComputeHash(signingBytes);
+                        using (var hs512 = new HMACSHA512(JwsConvert.FromBase64String(eabKey))) signatureHash = hs512.ComputeHash(signingBytes);
                         break;
                     case "HS384":
                         using (var hs384 = new HMACSHA384(JwsConvert.FromBase64String(eabKey))) signatureHash = hs384.ComputeHash(signingBytes);
                         break;
                     default:
                         using (var hs256 = new HMACSHA256(JwsConvert.FromBase64String(eabKey))) signatureHash = hs256.ComputeHash(signingBytes);
-                        break;   
+                        break;
                 }
-                    
+
                 var signatureBase64 = JwsConvert.ToBase64String(signatureHash);
 
-                body.ExternalAccountBinding = new
+                body.ExternalAccountBinding = new JwsPayload
                 {
                     Protected = protectedHeaderBase64,
                     Payload = accountKeyBase64,

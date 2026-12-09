@@ -116,7 +116,7 @@ namespace Certes.Acme.Resource
         /// Represents the payload to finalize an order.
         /// </summary>
         /// <seealso cref="Certes.Acme.Resource.Order" />
-        internal class Payload : Order
+        internal class OrderPayload : Order
         {
             /// <summary>
             /// Gets or sets the CSR.

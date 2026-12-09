@@ -1,6 +1,6 @@
-﻿using System.Text.Json.Serialization;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Certes.Acme.Resource
 {
@@ -72,6 +72,18 @@ namespace Certes.Acme.Resource
             /// </value>
             [JsonPropertyName("onlyReturnExisting")]
             public bool? OnlyReturnExisting { get; set; }
+        }
+
+        internal class AccountHeader
+        {
+            [JsonPropertyName("alg")]
+            public string Alg { get; set; }
+
+            [JsonPropertyName("kid")]
+            public string Kid { get; set; }
+
+            [JsonPropertyName("url")]
+            public Uri Url { get; set; }
         }
     }
 }
