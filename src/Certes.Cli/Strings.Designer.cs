@@ -133,6 +133,15 @@ namespace Certes.Cli {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Option &apos;{0}&apos; requires a non-empty value..
+        /// </summary>
+        internal static string ErrorOptionValueRequired {
+            get {
+                return ResourceManager.GetString("ErrorOptionValueRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Parameter &apos;{0}&apos; is required..
         /// </summary>
         internal static string ErrorParameterMissing {
@@ -140,7 +149,16 @@ namespace Certes.Cli {
                 return ResourceManager.GetString("ErrorParameterMissing", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to apply secure permissions (0600) to sensitive file &apos;{0}&apos;. The file may remain readable by other users. This is a critical security issue..
+        /// </summary>
+        internal static string ErrorSecurePermissions {
+            get {
+                return ResourceManager.GetString("ErrorSecurePermissions", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Additional certificates for building the certificate chain..
         /// </summary>
@@ -156,6 +174,15 @@ namespace Certes.Cli {
         internal static string HelpCertificateOut {
             get {
                 return ResourceManager.GetString("HelpCertificateOut", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Path to the certificate PEM; the first certificate is used..
+        /// </summary>
+        internal static string HelpCertificatePath {
+            get {
+                return ResourceManager.GetString("HelpCertificatePath", resourceCulture);
             }
         }
         
@@ -412,6 +439,15 @@ namespace Certes.Cli {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Use 3DES/RC2 instead of AES-256, for consumers such as Windows Server 2016 and earlier that cannot read AES-encrypted PFX files..
+        /// </summary>
+        internal static string HelpLegacyEncryption {
+            get {
+                return ResourceManager.GetString("HelpLegacyEncryption", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The dictionary URI to the new ACME server..
         /// </summary>
         internal static string HelpNewServer {
@@ -457,11 +493,200 @@ namespace Certes.Cli {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Certificate profile advertised by the server, for example &apos;shortlived&apos;..
+        /// </summary>
+        internal static string HelpProfile {
+            get {
+                return ResourceManager.GetString("HelpProfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ARI certificate ID of the certificate this order replaces; see &apos;cert renewal-info&apos;..
+        /// </summary>
+        internal static string HelpReplaces {
+            get {
+                return ResourceManager.GetString("HelpReplaces", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The dictionary URI to an ACME server..
         /// </summary>
         internal static string HelpServer {
             get {
                 return ResourceManager.GetString("HelpServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Creating new account on &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogCreatingAccount {
+            get {
+                return ResourceManager.GetString("LogCreatingAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Creating order from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogCreatingOrder {
+            get {
+                return ResourceManager.GetString("LogCreatingOrder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading certificate from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogDownloadingCertificate {
+            get {
+                return ResourceManager.GetString("LogDownloadingCertificate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Finalizing order from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogFinalizingOrder {
+            get {
+                return ResourceManager.GetString("LogFinalizingOrder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Load account key form &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadAccountKey {
+            get {
+                return ResourceManager.GetString("LogLoadAccountKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading account from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingAccount {
+            get {
+                return ResourceManager.GetString("LogLoadingAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading authz from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingAuthz {
+            get {
+                return ResourceManager.GetString("LogLoadingAuthz", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading certificate from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingCertificate {
+            get {
+                return ResourceManager.GetString("LogLoadingCertificate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading directory from &apos;{0}&apos;.
+        /// </summary>
+        internal static string LogLoadingDirectory {
+            get {
+                return ResourceManager.GetString("LogLoadingDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading order from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingOrder {
+            get {
+                return ResourceManager.GetString("LogLoadingOrder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading orders from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingOrders {
+            get {
+                return ResourceManager.GetString("LogLoadingOrders", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading renewal information from &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogLoadingRenewalInfo {
+            get {
+                return ResourceManager.GetString("LogLoadingRenewalInfo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Operation cancelled..
+        /// </summary>
+        internal static string LogOperationCancelled {
+            get {
+                return ResourceManager.GetString("LogOperationCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Saving new account key to user settings..
+        /// </summary>
+        internal static string LogSavingAccountKey {
+            get {
+                return ResourceManager.GetString("LogSavingAccountKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Saving certificate to &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogSavingCertificate {
+            get {
+                return ResourceManager.GetString("LogSavingCertificate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Setting account for &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogSettingAccount {
+            get {
+                return ResourceManager.GetString("LogSettingAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updating account on &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogUpdatingAccount {
+            get {
+                return ResourceManager.GetString("LogUpdatingAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Validating authz on &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogValidatingAuthz {
+            get {
+                return ResourceManager.GetString("LogValidatingAuthz", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Validating challenge &apos;{0}&apos;..
+        /// </summary>
+        internal static string LogValidatingChallenge {
+            get {
+                return ResourceManager.GetString("LogValidatingChallenge", resourceCulture);
             }
         }
     }

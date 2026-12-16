@@ -64,7 +64,7 @@ namespace Certes.Cli
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                consoleLogger.Info("Operation cancelled.");
+                consoleLogger.Info(Strings.LogOperationCancelled);
                 return CertesCliExitCode.Cancelled;
             }
             catch (Exception ex)
@@ -98,7 +98,9 @@ namespace Certes.Cli
                 .WithName("certes")
                 .UseServiceProvider(services)
                 .ConfigureSpectreConsole(new SpectreConsoleOptions())
-                .ConfigureHelp(help => help.UseSpectreHelpRenderer())
+                .ConfigureHelp(help => help
+                    .UseSpectreHelpRenderer()
+                    .UseLocalizedTextResources(Strings.ResourceManager))
                 .ConfigureErrorHandling(errors => errors
                     .UseSpectreErrorWriter(ErrorOptions)
                     .UseExitCode(CertesCliExitCode.UsageError))
@@ -156,7 +158,7 @@ namespace Certes.Cli
         internal async Task<CertesCliExitCode> ServerSetAsync(CommandContext context, ServerSetSettings settings, CancellationToken cancellationToken)
         {
             var ctx = contextFactory.Invoke(settings.NewServer, null);
-            consoleLogger.Debug("Loading directory from '{0}'", settings.NewServer);
+            consoleLogger.Debug(Strings.LogLoadingDirectory, settings.NewServer);
             var directory = await ctx.GetDirectory(cancellationToken);
             await userSettings.SetDefaultServer(settings.NewServer, cancellationToken);
 
@@ -173,7 +175,7 @@ namespace Certes.Cli
         {
             var serverUri = settings.Server ?? await userSettings.GetDefaultServer(cancellationToken);
             var ctx = contextFactory.Invoke(serverUri, null);
-            consoleLogger.Debug("Loading directory from '{0}'", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingDirectory, serverUri);
             var directory = await ctx.GetDirectory(cancellationToken);
 
             WriteJson(context, new
@@ -198,7 +200,7 @@ namespace Certes.Cli
                 await fileUtil.WriteAllText(settings.OutPath, key.ToPem(), cancellationToken);
             }
             cancellationToken.ThrowIfCancellationRequested();
-            consoleLogger.Debug("Creating new account on '{0}'.", account.Server);
+            consoleLogger.Debug(Strings.LogCreatingAccount, account.Server);
             var acme = contextFactory.Invoke(account.Server, key);
             var acctCtx = await acme.NewAccount(settings.Email, true, cancellationToken: cancellationToken);
 
@@ -207,7 +209,7 @@ namespace Certes.Cli
 
             if (string.IsNullOrWhiteSpace(settings.OutPath))
             {
-                consoleLogger.Debug("Saving new account key to user settings.");
+                consoleLogger.Debug(Strings.LogSavingAccountKey);
                 await userSettings.SetAccountKey(account.Server, key, CancellationToken.None);
             }
 
@@ -220,7 +222,7 @@ namespace Certes.Cli
         {
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, required: true);
 
-            consoleLogger.Debug("Setting account for '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogSettingAccount, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var acctCtx = await acme.Account(cancellationToken);
             await userSettings.SetAccountKey(serverUri, key, cancellationToken);
@@ -238,7 +240,7 @@ namespace Certes.Cli
         {
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true, required: true);
 
-            consoleLogger.Debug("Loading account from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingAccount, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var acctCtx = await acme.Account(cancellationToken);
 
@@ -255,7 +257,7 @@ namespace Certes.Cli
         {
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true, required: true);
 
-            consoleLogger.Debug("Updating account on '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogUpdatingAccount, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var acctCtx = await acme.Account(cancellationToken);
             var account = await acctCtx.Update(new[] { $"mailto://{settings.Email}" }, true, cancellationToken);
@@ -281,7 +283,7 @@ namespace Certes.Cli
 
             if (!string.IsNullOrWhiteSpace(keyPath))
             {
-                consoleLogger.Debug("Load account key form '{0}'.", keyPath);
+                consoleLogger.Debug(Strings.LogLoadAccountKey, keyPath);
                 var pem = await fileUtil.ReadAllText(keyPath, cancellationToken);
                 return (serverUri, KeyFactory.FromPem(pem));
             }
@@ -318,18 +320,18 @@ namespace Certes.Cli
         {
             if (settings.Profile != null && string.IsNullOrWhiteSpace(settings.Profile))
             {
-                WriteUsageError(context, "Option '--profile' requires a non-empty value.");
+                WriteUsageError(context, string.Format(Strings.ErrorOptionValueRequired, "--profile"));
                 return CertesCliExitCode.UsageError;
             }
 
             if (settings.Replaces != null && string.IsNullOrWhiteSpace(settings.Replaces))
             {
-                WriteUsageError(context, "Option '--replaces' requires a non-empty value.");
+                WriteUsageError(context, string.Format(Strings.ErrorOptionValueRequired, "--replaces"));
                 return CertesCliExitCode.UsageError;
             }
 
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true);
-            consoleLogger.Debug("Creating order from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogCreatingOrder, serverUri);
 
             var acme = contextFactory.Invoke(serverUri, key);
             // Empty values are rejected above, so null means "not supplied".
@@ -348,7 +350,7 @@ namespace Certes.Cli
         internal async Task<CertesCliExitCode> OrderListAsync(CommandContext context, OrderListSettings settings, CancellationToken cancellationToken)
         {
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true);
-            consoleLogger.Debug("Loading orders from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingOrders, serverUri);
 
             var acme = contextFactory.Invoke(serverUri, key);
             var acctCtx = await acme.Account(cancellationToken);
@@ -371,7 +373,7 @@ namespace Certes.Cli
         internal async Task<CertesCliExitCode> OrderShowAsync(CommandContext context, OrderShowSettings settings, CancellationToken cancellationToken)
         {
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true);
-            consoleLogger.Debug("Loading order from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingOrder, serverUri);
 
             var acme = contextFactory.Invoke(serverUri, key);
             var orderCtx = acme.Order(settings.OrderId);
@@ -390,7 +392,7 @@ namespace Certes.Cli
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true);
             var type = ParseChallengeType(settings.ChallengeType);
 
-            consoleLogger.Debug("Loading authz from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingAuthz, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var orderCtx = acme.Order(settings.OrderId);
             var authzCtx = await FindAuthorization(orderCtx, settings.Domain, cancellationToken);
@@ -438,14 +440,14 @@ namespace Certes.Cli
             var (serverUri, key) = await ReadAccountKey(settings.Server, cancellationToken, settings.KeyPath, fallbackToSettings: true);
             var type = ParseChallengeType(settings.ChallengeType);
 
-            consoleLogger.Debug("Validating authz on '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogValidatingAuthz, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var orderCtx = acme.Order(settings.OrderId);
             var authzCtx = await FindAuthorization(orderCtx, settings.Domain, cancellationToken);
             var challengeCtx = await authzCtx.Challenge(type, cancellationToken)
                 ?? throw new CertesCliException(string.Format(Strings.ErrorChallengeNotAvailable, settings.ChallengeType));
 
-            consoleLogger.Debug("Validating challenge '{0}'.", challengeCtx.Location);
+            consoleLogger.Debug(Strings.LogValidatingChallenge, challengeCtx.Location);
             var challenge = await challengeCtx.Validate(cancellationToken);
 
             WriteJson(context, new
@@ -463,7 +465,7 @@ namespace Certes.Cli
             var providedKey = await ReadKey(settings.PrivateKey, "CERTES_CERT_KEY", cancellationToken);
             var certificateKey = providedKey ?? KeyFactory.NewKey(settings.KeyAlgorithm);
 
-            consoleLogger.Debug("Finalizing order from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogFinalizingOrder, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var orderCtx = acme.Order(settings.OrderId);
             var csr = await orderCtx.CreateCsr(certificateKey, cancellationToken);
@@ -522,7 +524,7 @@ namespace Certes.Cli
             }
             else
             {
-                consoleLogger.Debug("Saving certificate to '{0}'.", settings.OutPath);
+                consoleLogger.Debug(Strings.LogSavingCertificate, settings.OutPath);
                 await fileUtil.WriteAllText(settings.OutPath, cert.ToPem(), cancellationToken);
 
                 WriteJson(context, new
@@ -537,11 +539,11 @@ namespace Certes.Cli
         internal async Task<CertesCliExitCode> CertificateRenewalInfoAsync(CommandContext context, CertificateRenewalInfoSettings settings, CancellationToken cancellationToken)
         {
             var (serverUri, _) = await ReadAccountKey(settings.Server, cancellationToken);
-            consoleLogger.Debug("Loading certificate from '{0}'.", settings.CertPath);
+            consoleLogger.Debug(Strings.LogLoadingCertificate, settings.CertPath);
             var chain = new CertificateChain(await fileUtil.ReadAllText(settings.CertPath, cancellationToken));
             var certificateId = chain.GetRenewalInfoCertificateId();
 
-            consoleLogger.Debug("Loading renewal information from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogLoadingRenewalInfo, serverUri);
             var acme = contextFactory.Invoke(serverUri, null);
             var info = await acme.GetRenewalInfo(certificateId, cancellationToken);
 
@@ -594,7 +596,7 @@ namespace Certes.Cli
             }
             else
             {
-                consoleLogger.Debug("Saving certificate to '{0}'.", settings.OutPath);
+                consoleLogger.Debug(Strings.LogSavingCertificate, settings.OutPath);
                 await fileUtil.WriteAllBytes(settings.OutPath, pfx, cancellationToken);
 
                 WriteJson(context, new
@@ -610,7 +612,7 @@ namespace Certes.Cli
         {
             var (serverUri, key) = await ReadAccountKey(server, cancellationToken, keyPath, fallbackToSettings: true, required: true);
 
-            consoleLogger.Debug("Downloading certificate from '{0}'.", serverUri);
+            consoleLogger.Debug(Strings.LogDownloadingCertificate, serverUri);
             var acme = contextFactory.Invoke(serverUri, key);
             var orderCtx = acme.Order(orderUri);
             var order = await orderCtx.Resource(cancellationToken);
@@ -753,11 +755,11 @@ namespace Certes.Cli
         public string[] Domains { get; init; }
 
         [Option("--profile")]
-        [HelpDescription("Certificate profile advertised by the server, for example 'shortlived'.")]
+        [HelpDescription(ResourceKey = nameof(Strings.HelpProfile))]
         public string Profile { get; init; }
 
         [Option("--replaces")]
-        [HelpDescription("ARI certificate ID of the certificate this order replaces; see 'cert renewal-info'.")]
+        [HelpDescription(ResourceKey = nameof(Strings.HelpReplaces))]
         public string Replaces { get; init; }
     }
 
@@ -863,7 +865,7 @@ namespace Certes.Cli
     internal sealed partial class CertificateRenewalInfoSettings
     {
         [Argument(0, "cert-path")]
-        [HelpDescription("Path to the certificate PEM; the first certificate is used.")]
+        [HelpDescription(ResourceKey = nameof(Strings.HelpCertificatePath))]
         public string CertPath { get; init; }
 
         [Option("-s", "--server")]
@@ -894,7 +896,7 @@ namespace Certes.Cli
         public string PreferredChain { get; init; }
 
         [Option("--legacy-encryption")]
-        [HelpDescription("Use 3DES/RC2 instead of AES-256, for consumers such as Windows Server 2016 and earlier that cannot read AES-encrypted PFX files.")]
+        [HelpDescription(ResourceKey = nameof(Strings.HelpLegacyEncryption))]
         public bool LegacyEncryption { get; init; }
 
         [Argument(0, "order-id")]
