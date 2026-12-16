@@ -74,18 +74,21 @@ cancelled fetches do not cache a cancelled task.
   retain their signatures. Library target frameworks and runtime dependency
   minimums are unchanged by this API migration.
 
-## CLI cancellation and Spectre migration
+## CLI cancellation and AnyCLI migration
 
-The v5 CLI uses Spectre.Console.Cli 0.55.0 and asynchronous command dispatch.
-Command names, options, and JSON result shapes are retained. Ctrl+C requests
-cooperative cancellation of the active command, including settings/key reads,
-HTTP requests, authorization lookups, order-list pages, and certificate downloads.
+The v5 CLI uses AnyCLI 2.1.3 with the AnyCli.SpectreConsole adapter and
+asynchronous command dispatch, replacing Spectre.Console.Cli 0.55.0. Command
+names, options, JSON result shapes, help layout/styles, and Ctrl+C behavior are
+retained. Ctrl+C requests cooperative cancellation of the active command,
+including settings/key reads, HTTP requests, authorization lookups, order-list
+pages, and certificate downloads.
 The console handler is removed when the invocation finishes. The first Ctrl+C
 requests cancellation; a second allows immediate process termination. SIGTERM
 is not handled cooperatively in this version.
 
-Exit codes are **0** for success, **1** for parsing/operation errors, and **130**
-when the invocation is cancelled. An HTTP timeout or unrelated cancellation is
+Exit codes follow `CertesCliExitCode`: **0** for success, **1** for operation
+errors, **2** for command-line parsing/validation errors, and **130** when the
+invocation is cancelled. (The earlier beta used **1** for parsing errors.) An HTTP timeout or unrelated cancellation is
 an operation error (1), not a user cancellation. Cancellation prints
 `Operation cancelled.` without a stack trace. Synchronous key generation and
 PFX construction are not interruptible mid-operation.

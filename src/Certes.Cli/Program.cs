@@ -24,7 +24,7 @@ namespace Certes.Cli
             Console.CancelKeyPress += cancel;
             try
             {
-                return await container.Resolve<CliCoreSpectre>().RunWithExitCode(args, cancellation.Token);
+                return (int)await container.Resolve<CliCoreSpectre>().RunWithExitCode(args, cancellation.Token);
             }
             finally
             {
