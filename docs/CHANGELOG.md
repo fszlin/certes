@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Migrate the CLI from Spectre.Console.Cli 0.55.0 to AnyCLI 2.1.3 with the
+  AnyCli.SpectreConsole adapter. Command names, options, and JSON result shapes
+  are preserved. Exit codes now use `CertesCliExitCode`: **0** success, **1**
+  operation error, **2** command-line usage/parse error, and **130** cancellation.
+  AnyCLI's built-in Spectre help renderer is used with styles configured to
+  approximate the previous output. Unknown options are now rejected instead of
+  silently ignored; command-line error wording follows AnyCLI's structured
+  messages and typo suggestions are enabled.
+
 ## [5.0.0-beta.1] - 2026-09-28
 First v5 prerelease, focused on cancellable library operations and CLI commands.
 DNS-PERSIST-01 is not included. See the

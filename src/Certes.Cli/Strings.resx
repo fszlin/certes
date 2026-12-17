@@ -252,4 +252,79 @@
   <data name="ErrorNoPrivateKey" xml:space="preserve">
     <value>No prrivate key found.</value>
   </data>
+  <data name="ErrorOptionValueRequired" xml:space="preserve">
+    <value>Option '{0}' requires a non-empty value.</value>
+  </data>
+  <data name="ErrorSecurePermissions" xml:space="preserve">
+    <value>Failed to apply secure permissions (0600) to sensitive file '{0}'. The file may remain readable by other users. This is a critical security issue.</value>
+  </data>
+  <data name="HelpCertificatePath" xml:space="preserve">
+    <value>Path to the certificate PEM; the first certificate is used.</value>
+  </data>
+  <data name="HelpLegacyEncryption" xml:space="preserve">
+    <value>Use 3DES/RC2 instead of AES-256, for consumers such as Windows Server 2016 and earlier that cannot read AES-encrypted PFX files.</value>
+  </data>
+  <data name="HelpProfile" xml:space="preserve">
+    <value>Certificate profile advertised by the server, for example 'shortlived'.</value>
+  </data>
+  <data name="HelpReplaces" xml:space="preserve">
+    <value>ARI certificate ID of the certificate this order replaces; see 'cert renewal-info'.</value>
+  </data>
+  <data name="LogCreatingAccount" xml:space="preserve">
+    <value>Creating new account on '{0}'.</value>
+  </data>
+  <data name="LogCreatingOrder" xml:space="preserve">
+    <value>Creating order from '{0}'.</value>
+  </data>
+  <data name="LogDownloadingCertificate" xml:space="preserve">
+    <value>Downloading certificate from '{0}'.</value>
+  </data>
+  <data name="LogFinalizingOrder" xml:space="preserve">
+    <value>Finalizing order from '{0}'.</value>
+  </data>
+  <data name="LogLoadAccountKey" xml:space="preserve">
+    <value>Load account key form '{0}'.</value>
+  </data>
+  <data name="LogLoadingAccount" xml:space="preserve">
+    <value>Loading account from '{0}'.</value>
+  </data>
+  <data name="LogLoadingAuthz" xml:space="preserve">
+    <value>Loading authz from '{0}'.</value>
+  </data>
+  <data name="LogLoadingCertificate" xml:space="preserve">
+    <value>Loading certificate from '{0}'.</value>
+  </data>
+  <data name="LogLoadingDirectory" xml:space="preserve">
+    <value>Loading directory from '{0}'</value>
+  </data>
+  <data name="LogLoadingOrder" xml:space="preserve">
+    <value>Loading order from '{0}'.</value>
+  </data>
+  <data name="LogLoadingOrders" xml:space="preserve">
+    <value>Loading orders from '{0}'.</value>
+  </data>
+  <data name="LogLoadingRenewalInfo" xml:space="preserve">
+    <value>Loading renewal information from '{0}'.</value>
+  </data>
+  <data name="LogOperationCancelled" xml:space="preserve">
+    <value>Operation cancelled.</value>
+  </data>
+  <data name="LogSavingAccountKey" xml:space="preserve">
+    <value>Saving new account key to user settings.</value>
+  </data>
+  <data name="LogSavingCertificate" xml:space="preserve">
+    <value>Saving certificate to '{0}'.</value>
+  </data>
+  <data name="LogSettingAccount" xml:space="preserve">
+    <value>Setting account for '{0}'.</value>
+  </data>
+  <data name="LogUpdatingAccount" xml:space="preserve">
+    <value>Updating account on '{0}'.</value>
+  </data>
+  <data name="LogValidatingAuthz" xml:space="preserve">
+    <value>Validating authz on '{0}'.</value>
+  </data>
+  <data name="LogValidatingChallenge" xml:space="preserve">
+    <value>Validating challenge '{0}'.</value>
+  </data>
 </root>

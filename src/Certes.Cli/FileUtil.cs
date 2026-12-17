@@ -112,8 +112,7 @@ namespace Certes.Cli
                 // Permission hardening failed; sensitive file may be readable by others
                 // Re-throw to prevent silent security degradation
                 throw new InvalidOperationException(
-                    $"Failed to apply secure permissions (0600) to sensitive file '{path}'. " +
-                    "The file may remain readable by other users. This is a critical security issue.",
+                    string.Format(Strings.ErrorSecurePermissions, path),
                     ex);
             }
         }

@@ -1,7 +1,6 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
@@ -18,10 +17,10 @@ namespace Certes.Cli
             Assert.Equal(0, result.ExitCode);
             var text = StripAnsi(result.StdOut);
 
-            Assert.Equal(1, CountOccurrences(text, "new <email>"));
-            Assert.Equal(1, CountOccurrences(text, "set <key-path>"));
-            Assert.Equal(1, CountOccurrences(text, "show"));
-            Assert.Equal(1, CountOccurrences(text, "update <email>"));
+            Assert.Equal(1, CountCommandLines(text, "new"));
+            Assert.Equal(1, CountCommandLines(text, "set"));
+            Assert.Equal(1, CountCommandLines(text, "show"));
+            Assert.Equal(1, CountCommandLines(text, "update"));
         }
 
         [Fact]
@@ -56,12 +55,12 @@ namespace Certes.Cli
             Assert.Equal(0, result.ExitCode);
             var text = StripAnsi(result.StdOut);
 
-            Assert.Equal(1, CountOccurrences(text, "new <domains>"));
-            Assert.Equal(1, CountOccurrences(text, "list"));
-            Assert.Equal(1, CountOccurrences(text, "show <order-id>"));
-            Assert.Equal(1, CountOccurrences(text, "authz <order-id> <domain> <challenge-type>"));
-            Assert.Equal(1, CountOccurrences(text, "validate <order-id> <domain> <challenge-type>"));
-            Assert.Equal(1, CountOccurrences(text, "finalize <order-id>"));
+            Assert.Equal(1, CountCommandLines(text, "new"));
+            Assert.Equal(1, CountCommandLines(text, "list"));
+            Assert.Equal(1, CountCommandLines(text, "show"));
+            Assert.Equal(1, CountCommandLines(text, "authz"));
+            Assert.Equal(1, CountCommandLines(text, "validate"));
+            Assert.Equal(1, CountCommandLines(text, "finalize"));
         }
 
         [Fact]
@@ -72,8 +71,9 @@ namespace Certes.Cli
             Assert.Equal(0, result.ExitCode);
             var text = StripAnsi(result.StdOut);
 
-            Assert.Equal(1, CountOccurrences(text, "pem <order-id>"));
-            Assert.Equal(1, CountOccurrences(text, "pfx <order-id> <password>"));
+            Assert.Equal(1, CountCommandLines(text, "pem"));
+            Assert.Equal(1, CountCommandLines(text, "renewal-info"));
+            Assert.Equal(1, CountCommandLines(text, "pfx"));
         }
 
         [Fact]
@@ -89,8 +89,40 @@ namespace Certes.Cli
         public async Task UnknownCommandReturnsFailureExitCode()
         {
             var result = await RunCli("unknown-command");
-            Assert.Equal(1, result.ExitCode);
+            Assert.Equal(2, result.ExitCode);
             Assert.Contains("Unknown command 'unknown-command'", StripAnsi(result.StdOut + result.StdErr));
+        }
+
+        [Fact]
+        public async Task UnknownOptionReturnsFailureExitCode()
+        {
+            var result = await RunCli("account", "show", "--bogus");
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains("Unknown option '--bogus'", StripAnsi(result.StdOut + result.StdErr));
+        }
+
+        [Fact]
+        public async Task EmptyOptionValueReturnsUsageError()
+        {
+            var result = await RunCli("order", "new", "www.example.com", "--profile", "");
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains("Option '--profile' requires a non-empty value.", StripAnsi(result.StdOut + result.StdErr));
+        }
+
+        [Fact]
+        public async Task RootWithoutCommandReturnsFailureExitCode()
+        {
+            var result = await RunCli();
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains("No command was specified", StripAnsi(result.StdOut + result.StdErr));
+        }
+
+        [Fact]
+        public async Task GroupWithoutSubcommandReturnsFailureExitCode()
+        {
+            var result = await RunCli("account");
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains("requires a subcommand", StripAnsi(result.StdOut + result.StdErr));
         }
 
         [Fact]
@@ -186,17 +218,7 @@ namespace Certes.Cli
         private static string StripAnsi(string input)
             => Regex.Replace(input ?? string.Empty, "\\x1B\\[[0-9;]*[A-Za-z]", string.Empty);
 
-        private static int CountOccurrences(string source, string value)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += value.Length;
-            }
-
-            return count;
-        }
+        private static int CountCommandLines(string source, string command)
+            => Regex.Count(source ?? string.Empty, $@"^[ \t]+{Regex.Escape(command)}(?:[ \t]|$)", RegexOptions.Multiline);
     }
 }

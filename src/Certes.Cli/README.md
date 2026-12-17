@@ -6,6 +6,16 @@ accounts, orders and challenges, and exports issued certificates as PEM or PFX.
 
 Requires the .NET 10 runtime.
 
+## Unreleased
+
+The CLI uses AnyCLI 2.1.3 with the AnyCli.SpectreConsole adapter, asynchronous
+dispatch, and Ctrl+C cancellation. Exit codes follow `CertesCliExitCode`: 0 for
+success, 1 for operation errors, 2 for command-line usage errors, and 130 when
+cancelled. A second Ctrl+C permits immediate termination.
+
+Unknown options are now rejected, and command-line errors follow AnyCLI's
+structured messages with typo suggestions enabled.
+
 ## New in 5.0.0-beta.1
 
 The CLI uses Spectre.Console.Cli 0.55.0 with asynchronous dispatch and Ctrl+C
@@ -40,7 +50,7 @@ complete workflow.
 ## Getting started
 
 ```sh
-dotnet tool install --global dotnet-certes --version 5.0.0-beta.1
+dotnet tool install --global dotnet-certes --version 5.0.0-beta.2
 certes --help
 ```
 

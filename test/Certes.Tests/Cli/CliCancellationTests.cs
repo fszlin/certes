@@ -68,14 +68,14 @@ namespace Certes.Cli
             var pending = cli.RunWithExitCode(args, token);
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             cancellation.Cancel();
-            Assert.Equal(130, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal(CertesCliExitCode.Cancelled, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
         }
 
         [Fact]
         public async Task PreCancelledInvocationDoesNotAccessDependencies()
         {
             var cli = Create(new Mock<IAcmeContext>(MockBehavior.Strict));
-            Assert.Equal(130, await cli.RunWithExitCode(new[] { "server", "show" }, new CancellationToken(true)));
+            Assert.Equal(CertesCliExitCode.Cancelled, await cli.RunWithExitCode(new[] { "server", "show" }, new CancellationToken(true)));
         }
 
         [Theory]
@@ -86,7 +86,7 @@ namespace Certes.Cli
             var acme = new Mock<IAcmeContext>(MockBehavior.Strict);
             acme.Setup(c => c.GetDirectory(default)).ThrowsAsync(cancelled
                 ? new OperationCanceledException() : new System.Net.Http.HttpRequestException("offline"));
-            Assert.Equal(1, await Create(acme).RunWithExitCode(new[] { "server", "show", "--server", Server.ToString() }));
+            Assert.Equal(CertesCliExitCode.OperationError, await Create(acme).RunWithExitCode(new[] { "server", "show", "--server", Server.ToString() }));
         }
 
         [Theory]
@@ -113,7 +113,7 @@ namespace Certes.Cli
             }
             var args = new List<string> { "account", "new", "test@example.test", "--server", Server.ToString() };
             if (toFile) args.AddRange(new[] { "--out", "new.pem" });
-            Assert.Equal(130, await Create(acme, settings, files).RunWithExitCode(args.ToArray(), token));
+            Assert.Equal(CertesCliExitCode.Cancelled, await Create(acme, settings, files).RunWithExitCode(args.ToArray(), token));
             if (toFile) files.Verify(f => f.WriteAllText("new.pem", It.IsAny<string>(), token), Times.Once);
             else settings.Verify(s => s.SetAccountKey(Server, It.IsAny<IKey>(), CancellationToken.None), Times.Once);
             account.Verify(a => a.Resource(It.IsAny<CancellationToken>()), Times.Never);
@@ -141,7 +141,7 @@ namespace Certes.Cli
             var env = new Mock<IEnvironmentVariables>(MockBehavior.Strict);
             env.Setup(e => e.GetVar("CERTES_CERT_KEY")).Returns((string)null);
             var cli = new CliCoreSpectre(settings.Object, (_, _) => acme.Object, files.Object, env.Object);
-            Assert.Equal(0, await cli.RunWithExitCode(new[] { "order", "finalize", Location.ToString(), "--server", Server.ToString(), "--out", "cert.pem" }, token));
+            Assert.Equal(CertesCliExitCode.Success, await cli.RunWithExitCode(new[] { "order", "finalize", Location.ToString(), "--server", Server.ToString(), "--out", "cert.pem" }, token));
             files.Verify(f => f.WriteAllText("cert.pem", It.IsAny<string>(), token), Times.Once);
         }
 
@@ -217,7 +217,7 @@ namespace Certes.Cli
             var pending = Create(acme, settings).RunWithExitCode(args, token);
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             cancellation.Cancel();
-            Assert.Equal(130, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal(CertesCliExitCode.Cancelled, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
         }
 
         private static CliCoreSpectre Create(Mock<IAcmeContext> acme, Mock<IUserSettings> settings = null, Mock<IFileUtil> files = null)
@@ -266,7 +266,7 @@ namespace Certes.Cli
                 var pending = cli.RunWithExitCode(args, token);
                 await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
                 cancellation.Cancel();
-                Assert.Equal(130, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
+                Assert.Equal(CertesCliExitCode.Cancelled, await pending.WaitAsync(TimeSpan.FromSeconds(5)));
                 Assert.Equal(savedPem, await File.ReadAllTextAsync(path));
                 if (!finalize) Assert.Equal(accountKey.Thumbprint(), KeyFactory.FromPem(savedPem).Thumbprint());
                 if (!OperatingSystem.IsWindows())
@@ -312,7 +312,7 @@ namespace Certes.Cli
             var args = finalize
                 ? new[] { "order", "finalize", Location.ToString(), "--server", Server.ToString(), "--out", "key.pem" }
                 : new[] { "account", "new", "test@example.test", "--server", Server.ToString(), "--out", "key.pem" };
-            Assert.Equal(cancelled ? 130 : 1, await cli.RunWithExitCode(args, token));
+            Assert.Equal(cancelled ? CertesCliExitCode.Cancelled : CertesCliExitCode.OperationError, await cli.RunWithExitCode(args, token));
             files.Verify(f => f.WriteAllText("key.pem", It.IsAny<string>(), token), Times.Once);
             acme.Verify(c => c.NewAccount(It.IsAny<IList<string>>(), true, null, null, null, token), Times.Never);
             order.Verify(o => o.Finalize(It.IsAny<byte[]>(), token), Times.Never);
